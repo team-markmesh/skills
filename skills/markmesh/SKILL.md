@@ -4,7 +4,7 @@ description: Search trademark registers and monitor a trademark portfolio throug
 license: MIT
 metadata:
   author: MarkMesh Ltd
-  version: "3.0.0"
+  version: "3.1.0"
 ---
 
 # MarkMesh: trademark data and monitoring over MCP
