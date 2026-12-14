@@ -1,14 +1,18 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/markmesh-dark.svg">
+  <img src="assets/markmesh.svg" alt="MarkMesh" width="72" height="72">
+</picture>
+
 # MarkMesh agent skills
 
-Agent skills for [MarkMesh](https://markmesh.com): trademark data from the
-world's major national and regional registers, normalised to one model,
-behind one MCP server (`https://markmesh.com/mcp`) and one REST API. Every
-record says which office it came from, when it was fetched, and links to that
-office's own entry where the office publishes one.
+Agent skills that give any skill-aware agent trademark search, conflict research, portfolio data and monitoring from [MarkMesh](https://markmesh.com).
 
-The skills follow the [Agent Skills specification](https://agentskills.io/specification)
-and work in any skill-aware agent (Claude Code, Codex, Cursor, Copilot and
-others).
+[![License: MIT](https://img.shields.io/github/license/team-markmesh/skills)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/team-markmesh/skills)](https://github.com/team-markmesh/skills/releases/latest)
+
+</div>
 
 ## Install
 
@@ -16,36 +20,40 @@ others).
 npx skills add team-markmesh/skills
 ```
 
-Or just the one skill:
+To install only the one skill, add `--skill markmesh`.
 
-```sh
-npx skills add team-markmesh/skills --skill markmesh
-```
-
-Then connect the MCP server: see
+Then connect the MCP server (`https://markmesh.com/mcp`) as described in
 [`skills/markmesh/SETUP.md`](skills/markmesh/SETUP.md). With a client that
-supports OAuth (Claude, Cursor, VS Code and others) there is no key to copy:
-the client signs the user in, or up on the Free plan, in the browser the
-first time a tool needs an account.
+supports OAuth (Claude, Cursor, VS Code and others) there's no key to copy:
+the first time a tool needs an account, the client signs the user in, or up
+on the Free plan, in the browser.
 
-## Skills
+The skills follow the [Agent Skills specification](https://agentskills.io/specification)
+and work in any skill-aware agent (Claude Code, Codex, Cursor, Copilot and
+others).
 
-| Skill | What it does |
-|---|---|
-| [`markmesh`](skills/markmesh/SKILL.md) | Search trademark registers, run conflict research on a shortlist of names, read a portfolio (trademarks, filings in full, deadlines, clients), import or refresh filings from offices, create clients, and watch filings for changes. |
+## What it does
 
-## What the `markmesh` skill gives an agent
+MarkMesh holds trademark data from the world's major national and regional
+registers, normalised to one model, behind one MCP server and one REST API.
+The `markmesh` skill teaches an agent to use it well.
 
 - **Provenance on every record.** Which register it came from, when it was
-  fetched, and a link to the office's own entry where one exists. Your agent
-  cites the register, not MarkMesh.
+  fetched, and a link to the office's own entry where the office publishes
+  one. Your agent cites the register, not MarkMesh.
 - **Monitoring, not just search.** Register a watch and poll what changed.
 - **Predictable lookups.** Most registers are served from MarkMesh's own
-  store; where an office is queried live, the response says so. See the
-  [coverage](https://markmesh.com/coverage).
+  store. Where an office is queried live, the response says so (see the
+  [coverage](https://markmesh.com/coverage)).
 - **No verdicts.** Conflict research returns candidates with their signals
   kept separate and no risk score. Whether a mark is available to use is a
   legal judgement for a qualified professional.
+
+| Skill | What it covers |
+|---|---|
+| [`markmesh`](skills/markmesh/SKILL.md) | Search trademark registers, run conflict research on a shortlist of names, read a portfolio (trademarks, filings in full, deadlines, clients), import or refresh filings from offices, create clients, and watch filings for changes. |
+
+## Example
 
 | You say | It uses |
 |---|---|
@@ -60,16 +68,32 @@ first time a tool needs an account.
 | "What changed since Monday?" | `watch_changes_since` |
 | "How many requests do we have left?" | `get_usage` |
 
-## Plans
+For a monitoring bot in one file (standard library only), see
+[`skills/markmesh/examples/watch_bot.py`](skills/markmesh/examples/watch_bot.py).
 
-Free: $0, 1,000 requests a month, no card; searches are answered from the
-MarkMesh index. Professional: $199 a month (excl. tax) for 100,000 requests,
-adding live office lookups, watches, webhooks and refreshing a filing from
-its office. Only successful calls count; connecting, listing tools,
-`get_usage` and delivered webhooks are free. Details:
-[pricing](https://markmesh.com/pricing).
+## Details
 
-## Repository layout
+### Plans
+
+| Plan | Price | Requests | What's included |
+|---|---|---|---|
+| Free | $0, no card | 1,000 a month | Searches answered from the MarkMesh index |
+| Professional | $199 a month (excl. tax) | 100,000 a month | Adds live office lookups, watches, webhooks and refreshing a filing from its office |
+
+Only successful calls count. Connecting, listing tools, `get_usage` and
+delivered webhooks are free. Details: [pricing](https://markmesh.com/pricing).
+
+### Access
+
+| Route | For | How |
+|---|---|---|
+| No account | Trying it out | Only `search_trademarks` runs keyless |
+| OAuth | Clients that support it (Claude, Cursor, VS Code and others) | The client opens a browser sign-in the first time a tool needs an account |
+| API key | Scripts and clients that can't sign in with OAuth | Sent as `Authorization: Bearer <key>` |
+
+[`SETUP.md`](skills/markmesh/SETUP.md) has the steps for each client.
+
+### Repository layout
 
 ```
 skills/
@@ -80,19 +104,26 @@ skills/
     examples/watch_bot.py a monitoring bot in one file, standard library only
 ```
 
-## More
+## Links
 
-- [llms.txt](https://markmesh.com/llms.txt): a machine-readable summary of
-  the whole surface.
+- [markmesh.com](https://markmesh.com)
 - [get-started.md](https://markmesh.com/get-started.md): a setup playbook to
-  hand an agent.
-- [API docs](https://markmesh.com/api/docs): the REST API and OpenAPI spec.
+  hand an agent
+- [API docs](https://markmesh.com/api/docs): the REST API and OpenAPI spec
+- [Coverage](https://markmesh.com/coverage): what MarkMesh holds, per register
+- [llms.txt](https://markmesh.com/llms.txt): a machine-readable summary of
+  the whole surface
 
-## Support
+## Support and security
 
-A connection that will not work: *Send feedback* in the user menu of the
-MarkMesh app. A bug in a skill or these docs: open an issue on this repo.
+- **A bug in a skill or these docs:** open an
+  [issue](https://github.com/team-markmesh/skills/issues) on this repo.
+- **A connection that won't work:** *Send feedback* in the user menu of the
+  MarkMesh app.
+- **A security issue:** email [security@markmesh.com](mailto:security@markmesh.com)
+  (see [markmesh.com/security](https://markmesh.com/security)). Please never
+  report one in a public issue.
 
----
+## License
 
-MIT licensed. © MarkMesh Ltd.
+[MIT](LICENSE). © MarkMesh Ltd.
