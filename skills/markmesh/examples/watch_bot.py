@@ -9,7 +9,18 @@ monitoring service.
     export MARKMESH_API_KEY=mm_test_...
     python3 watch_bot.py --list                  # what am I watching?
     python3 watch_bot.py --watch <filing_id>     # start watching one
+    python3 watch_bot.py --unwatch <watch_id>    # stop watching one
+    python3 watch_bot.py --usage                 # requests left this month
     python3 watch_bot.py                         # report what changed
+
+MARKMESH_API_KEY takes an API key (mm_live_... or mm_test_..., created by
+the user at https://markmesh.com/api/keys) or an OAuth access token from the
+device flow (see SETUP.md). Both are sent as a Bearer token. Put it in the
+environment yourself; never paste it into a chat or commit it.
+
+Each successful call counts against the workspace's monthly allowance; a
+failed call and --usage (get_usage) do not. Watches need the Professional
+plan.
 
 Why a watch bot and not a search bot: search is the one thing every
 trademark wrapper already does. Monitoring needs a corpus to diff against,
@@ -66,7 +77,9 @@ def call_tool(name, arguments, api_key):
             body = json.loads(response.read())
     except urllib.error.HTTPError as exc:
         if exc.code == 401:
-            raise MarkMeshError("401: check MARKMESH_API_KEY") from exc
+            raise MarkMeshError(
+                "401: MARKMESH_API_KEY is missing, wrong, revoked or expired"
+            ) from exc
         if exc.code == 429:
             raise MarkMeshError("429: rate limited, back off and retry") from exc
         raise MarkMeshError(f"HTTP {exc.code}: {exc.read()[:300]!r}") from exc
@@ -74,7 +87,14 @@ def call_tool(name, arguments, api_key):
     if "error" in body:
         raise MarkMeshError(f"{name} failed: {body['error']}")
 
-    return unwrap(body.get("result", {}))
+    result = body.get("result", {})
+    if result.get("isError"):
+        # A tool error, not a transport error: a wrong argument, a call that
+        # needs the Professional plan, or the monthly allowance used up. A
+        # failed call is not counted, but retrying it will not help either.
+        raise MarkMeshError(f"{name}: {unwrap(result)}")
+
+    return unwrap(result)
 
 
 def unwrap(result):
@@ -125,15 +145,16 @@ def cmd_list(api_key):
     watches = result if isinstance(result, list) else result.get("results", result)
 
     if not watches:
-        print("No active watches. Start one with --watch <filing_id>.")
+        print("No watches. Start one with --watch <filing_id>.")
         return
 
-    print(f"{len(watches)} active watch(es):\n")
+    print(f"{len(watches)} watch(es):\n")
     for watch in watches:
         filing = watch.get("filing") or {}
         provenance = filing.get("provenance") or {}
         print(f"  {filing.get('mark_text') or '(untitled)'}  [{provenance.get('office', '?')}]")
-        print(f"    filing_id: {watch.get('filing_id')}")
+        state = "" if watch.get("active", True) else "  (paused)"
+        print(f"    watch id: {watch.get('id')}  filing_id: {watch.get('filing_id')}{state}")
         print(citation_line(provenance))
         print()
 
@@ -147,6 +168,27 @@ def cmd_watch(filing_id, api_key):
     print(f"Watching {filing_id}. Run without arguments to poll for changes.")
 
 
+def cmd_unwatch(watch_id, api_key):
+    # `id` is flat, not inside `input`. This stops the watch for good; to
+    # pause it instead, call update_watch_recipient with
+    # {"id": ..., "input": {"active": False}}.
+    call_tool("delete_watch", {"id": watch_id}, api_key)
+    print(f"Stopped watch {watch_id}.")
+
+
+def cmd_usage(api_key):
+    # Free to call, and it still answers when the allowance is used up.
+    usage = call_tool("get_usage", {"input": {}}, api_key)
+    if not isinstance(usage, dict):
+        print(usage)
+        return
+    print(
+        f"{usage.get('used')} of {usage.get('included')} requests used "
+        f"({usage.get('percent_used')}%), {usage.get('remaining')} left, "
+        f"resets on {usage.get('resets_on')}."
+    )
+
+
 def cmd_poll(api_key):
     since = load_since()
     # Stamp BEFORE the call: anything recorded while the request is in
@@ -155,7 +197,7 @@ def cmd_poll(api_key):
     next_since = datetime.now(timezone.utc).isoformat()
 
     print(f"Changes since {since}\n")
-    # `since` is an ACTION ARGUMENT, so it goes inside `input` — passing it
+    # `since` is an ACTION ARGUMENT, so it goes inside `input`; passing it
     # flat returns "since: is required", which reads as though you omitted
     # it. See the argument-shape table in reference/tools.md.
     result = call_tool("watch_changes_since", {"input": {"since": since}}, api_key)
@@ -192,17 +234,23 @@ def main():
     parser = argparse.ArgumentParser(description="MarkMesh watch bot")
     parser.add_argument("--list", action="store_true", help="list active watches")
     parser.add_argument("--watch", metavar="FILING_ID", help="start watching a filing")
+    parser.add_argument("--unwatch", metavar="WATCH_ID", help="stop a watch")
+    parser.add_argument("--usage", action="store_true", help="show this month's allowance")
     args = parser.parse_args()
 
     api_key = os.environ.get("MARKMESH_API_KEY")
     if not api_key:
-        sys.exit("Set MARKMESH_API_KEY (mm_test_... or mm_live_...)")
+        sys.exit("Set MARKMESH_API_KEY (an mm_test_... or mm_live_... key, or an OAuth access token)")
 
     try:
         if args.list:
             cmd_list(api_key)
         elif args.watch:
             cmd_watch(args.watch, api_key)
+        elif args.unwatch:
+            cmd_unwatch(args.unwatch, api_key)
+        elif args.usage:
+            cmd_usage(api_key)
         else:
             cmd_poll(api_key)
     except MarkMeshError as exc:
