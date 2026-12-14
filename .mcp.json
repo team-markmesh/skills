@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "markmesh": {
+      "type": "http",
+      "url": "https://markmesh.com/mcp"
+    }
+  }
+}

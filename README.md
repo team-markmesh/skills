@@ -16,13 +16,20 @@ Agent skills that give any skill-aware agent trademark search, conflict research
 
 ## Install
 
+In Claude Code, install the plugin. It brings the skill and the MCP server
+in one step:
+
+```sh
+/plugin install markmesh --marketplace team-markmesh/skills
+```
+
+For any other agent that reads Agent Skills:
+
 ```sh
 npx skills add team-markmesh/skills
 ```
 
-To install only the one skill, add `--skill markmesh`.
-
-Then connect the MCP server (`https://markmesh.com/mcp`) as described in
+To install only the one skill, add `--skill markmesh`. Then connect the MCP server (`https://markmesh.com/mcp`) as described in
 [`skills/markmesh/SETUP.md`](skills/markmesh/SETUP.md). With a client that
 supports OAuth (Claude, Cursor, VS Code and others) there's no key to copy:
 the first time a tool needs an account, the client signs the user in, or up
@@ -96,6 +103,10 @@ delivered webhooks are free. Details: [pricing](https://markmesh.com/pricing).
 ### Repository layout
 
 ```
+.claude-plugin/
+  plugin.json             the Claude plugin: this skill plus the MCP server
+  marketplace.json        lets /plugin install find it in this repo
+.mcp.json                 the MCP server the plugin connects (https://markmesh.com/mcp)
 skills/
   markmesh/
     SKILL.md              the skill

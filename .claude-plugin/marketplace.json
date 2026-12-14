@@ -1,0 +1,16 @@
+{
+  "name": "markmesh",
+  "description": "MarkMesh's plugin for Claude: trademark search, monitoring and conflict research.",
+  "owner": {
+    "name": "MarkMesh Ltd",
+    "email": "hello@markmesh.com"
+  },
+  "plugins": [
+    {
+      "name": "markmesh",
+      "source": "./",
+      "description": "Trademark search, monitoring and conflict research across the world's major registers.",
+      "version": "3.1.0"
+    }
+  ]
+}
