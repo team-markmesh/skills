@@ -10,7 +10,7 @@
       "name": "markmesh",
       "source": "./plugin",
       "description": "Trademark search, monitoring and conflict research across the world's major registers.",
-      "version": "3.2.0"
+      "version": "3.2.1"
     }
   ]
 }
