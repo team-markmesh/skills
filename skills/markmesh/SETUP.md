@@ -48,11 +48,11 @@ For scripts and clients that cannot sign in with OAuth.
 1. The user creates a key at <https://markmesh.com/api/keys> (an admin
    task in the web app): `mm_live_…` for the real portfolio, `mm_test_…`
    for the sandbox.
-2. They put it in the environment variable `MARKMESH_API_KEY` themselves,
-   so it never passes through the conversation. **Never ask for a key in the
-   chat, and never print, log or commit one.**
+2. They enter it in their client's configuration themselves, so it never
+   passes through the conversation. **Never ask for a key in the chat, and
+   never print, log or commit one.**
 3. Send it as `Authorization: Bearer <key>`, for example in Claude Code's
-   `.mcp.json`:
+   `.mcp.json`, with `YOUR_API_KEY` replaced by the key:
 
 ```json
 {
@@ -60,7 +60,7 @@ For scripts and clients that cannot sign in with OAuth.
     "markmesh": {
       "type": "http",
       "url": "https://markmesh.com/mcp",
-      "headers": { "Authorization": "Bearer ${MARKMESH_API_KEY}" }
+      "headers": { "Authorization": "Bearer YOUR_API_KEY" }
     }
   }
 }

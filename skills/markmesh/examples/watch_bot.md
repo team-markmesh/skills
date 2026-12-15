@@ -1,3 +1,16 @@
+# Example: a watch bot in one file
+
+A monitoring bot in Python, standard library only. It polls the marks a
+workspace watches and reports what changed, with a link to each office's own
+record. Run it on a cron and it becomes a monitoring service.
+
+Save the code below as `watch_bot.py`. It reads the key from the environment
+variable `MARKMESH_API_KEY`, which the user sets themselves (an `mm_test_…` or
+`mm_live_…` key from <https://markmesh.com/api/keys>, or an OAuth access token
+from the device flow in [SETUP.md](../SETUP.md)). Never paste a key into a
+chat or commit one.
+
+```python
 #!/usr/bin/env python3
 """
 A MarkMesh watch bot in one file. Standard library only.
@@ -259,3 +272,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+```
