@@ -76,7 +76,7 @@ The `markmesh` skill teaches an agent to use it well.
 | "How many requests do we have left?" | `get_usage` |
 
 For a monitoring bot in one file (standard library only), see
-[`skills/markmesh/examples/watch_bot.py`](skills/markmesh/examples/watch_bot.py).
+[`skills/markmesh/examples/watch_bot.md`](skills/markmesh/examples/watch_bot.md).
 
 ## Details
 
@@ -112,7 +112,7 @@ skills/
     SKILL.md              the skill
     SETUP.md              connecting (OAuth, or an API key)
     reference/tools.md    every tool, its arguments and what responses guarantee
-    examples/watch_bot.py a monitoring bot in one file, standard library only
+    examples/watch_bot.md a monitoring bot in one file, standard library only
 ```
 
 ## Links
