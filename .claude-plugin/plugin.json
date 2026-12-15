@@ -1,13 +1,14 @@
 {
   "name": "markmesh",
-  "version": "3.1.1",
+  "displayName": "MarkMesh",
+  "version": "3.1.2",
   "description": "Trademark search, monitoring and conflict research across the world's major registers, through MarkMesh's MCP server and a skill that teaches Claude to use it.",
   "author": {
     "name": "MarkMesh Ltd",
     "email": "hello@markmesh.com",
     "url": "https://markmesh.com"
   },
-  "homepage": "https://markmesh.com/get-started.md",
+  "homepage": "https://markmesh.com",
   "repository": "https://github.com/team-markmesh/skills",
   "license": "MIT",
   "keywords": [
@@ -19,5 +20,8 @@
     "monitoring"
   ],
   "icon": ".claude-plugin/icon.png",
-  "privacyPolicyUrl": "https://markmesh.com/privacy"
+  "privacyPolicyUrl": "https://markmesh.com/privacy",
+  "documentationUrl": "https://markmesh.com/get-started.md",
+  "supportUrl": "https://github.com/team-markmesh/skills/issues",
+  "termsOfServiceUrl": "https://markmesh.com/terms"
 }
