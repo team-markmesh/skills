@@ -4,7 +4,7 @@ description: Search trademark registers and monitor a trademark portfolio throug
 license: MIT
 metadata:
   author: MarkMesh Ltd
-  version: "3.1.2"
+  version: "3.2.0"
 ---
 
 # MarkMesh: trademark data and monitoring over MCP
@@ -15,7 +15,7 @@ registers, plus a workspace's portfolio (trademarks, filings, deadlines,
 clients) and watches, exposed as 17 MCP tools.
 
 If the MarkMesh tools are **not** available in this session, the server is
-not configured: point the user to [`SETUP.md`](SETUP.md). Do not invent a
+not configured: point the user to [SETUP](https://github.com/team-markmesh/skills/blob/main/docs/SETUP.md). Do not invent a
 local fallback; there is no local data.
 
 ## Access: keyless, connected, and the plans
@@ -249,5 +249,5 @@ answer the literal question with yes or no.
   says the allowance is used up, stop and tell the user; an admin can raise
   it in the web app.
 
-See [`reference/tools.md`](reference/tools.md) for the argument reference
-and [`SETUP.md`](SETUP.md) for connecting.
+See [the tool reference](https://github.com/team-markmesh/skills/blob/main/docs/reference/tools.md) for the argument reference
+and [SETUP](https://github.com/team-markmesh/skills/blob/main/docs/SETUP.md) for connecting.

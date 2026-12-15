@@ -1,7 +1,7 @@
 {
   "name": "markmesh",
   "displayName": "MarkMesh",
-  "version": "3.1.2",
+  "version": "3.2.0",
   "description": "Trademark search, monitoring and conflict research across the world's major registers, through MarkMesh's MCP server and a skill that teaches Claude to use it.",
   "author": {
     "name": "MarkMesh Ltd",
