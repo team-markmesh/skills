@@ -90,5 +90,5 @@ A script on a machine without a browser can also use the OAuth device flow
   that removes anything is `delete_watch`. Still treat a key as a secret.
 - Prefer a test key while wiring up a script; switch to live once it works.
 
-See [`SKILL.md`](SKILL.md) and [`reference/tools.md`](reference/tools.md)
+See [`SKILL.md`](../plugin/skills/markmesh/SKILL.md) and [`reference/tools.md`](reference/tools.md)
 for the tools.

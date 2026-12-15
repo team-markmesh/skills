@@ -30,7 +30,7 @@ npx skills add team-markmesh/skills
 ```
 
 To install only the one skill, add `--skill markmesh`. Then connect the MCP server (`https://markmesh.com/mcp`) as described in
-[`skills/markmesh/SETUP.md`](skills/markmesh/SETUP.md). With a client that
+[`docs/SETUP.md`](docs/SETUP.md). With a client that
 supports OAuth (Claude, Cursor, VS Code and others) there's no key to copy:
 the first time a tool needs an account, the client signs the user in, or up
 on the Free plan, in the browser.
@@ -58,7 +58,7 @@ The `markmesh` skill teaches an agent to use it well.
 
 | Skill | What it covers |
 |---|---|
-| [`markmesh`](skills/markmesh/SKILL.md) | Search trademark registers, run conflict research on a shortlist of names, read a portfolio (trademarks, filings in full, deadlines, clients), import or refresh filings from offices, create clients, and watch filings for changes. |
+| [`markmesh`](plugin/skills/markmesh/SKILL.md) | Search trademark registers, run conflict research on a shortlist of names, read a portfolio (trademarks, filings in full, deadlines, clients), import or refresh filings from offices, create clients, and watch filings for changes. |
 
 ## Example
 
@@ -76,7 +76,7 @@ The `markmesh` skill teaches an agent to use it well.
 | "How many requests do we have left?" | `get_usage` |
 
 For a monitoring bot in one file (standard library only), see
-[`skills/markmesh/examples/watch_bot.md`](skills/markmesh/examples/watch_bot.md).
+[`docs/examples/watch_bot.md`](docs/examples/watch_bot.md).
 
 ## Details
 
@@ -98,21 +98,23 @@ delivered webhooks are free. Details: [pricing](https://markmesh.com/pricing).
 | OAuth | Clients that support it (Claude, Cursor, VS Code and others) | The client opens a browser sign-in the first time a tool needs an account |
 | API key | Scripts and clients that can't sign in with OAuth | Sent as `Authorization: Bearer <key>` |
 
-[`SETUP.md`](skills/markmesh/SETUP.md) has the steps for each client.
+[`SETUP.md`](docs/SETUP.md) has the steps for each client.
 
 ### Repository layout
 
 ```
 .claude-plugin/
-  plugin.json             the Claude plugin: this skill plus the MCP server
-  marketplace.json        lets /plugin install find it in this repo
-.mcp.json                 the MCP server the plugin connects (https://markmesh.com/mcp)
-skills/
-  markmesh/
-    SKILL.md              the skill
-    SETUP.md              connecting (OAuth, or an API key)
-    reference/tools.md    every tool, its arguments and what responses guarantee
-    examples/watch_bot.md a monitoring bot in one file, standard library only
+  marketplace.json        lets /plugin install find the plugin in this repo
+plugin/                   the Claude plugin, exactly as the directory installs it
+  .claude-plugin/
+    plugin.json           name, listing links, icon
+  .mcp.json               the MCP server it connects (https://markmesh.com/mcp)
+  skills/markmesh/
+    SKILL.md              the skill (npx skills add finds it here too)
+docs/
+  SETUP.md                connecting (OAuth, or an API key)
+  reference/tools.md      every tool, its arguments and what responses guarantee
+  examples/watch_bot.md   a monitoring bot in one file, standard library only
 ```
 
 ## Links
