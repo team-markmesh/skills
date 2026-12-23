@@ -86,8 +86,8 @@ A script on a machine without a browser can also use the OAuth device flow
 
 - A key or connection carries the full MCP surface for its workspace. Revoke
   a key or disconnect an app under **API → Keys**; it takes effect at once.
-- Trademarks, filings and clients cannot be deleted over MCP; the only tool
-  that removes anything is `delete_watch`. Still treat a key as a secret.
+- Trademarks, filings and clients cannot be deleted over MCP; the only
+  tools that remove anything are `delete_watch` and `delete_name_watch`. Still treat a key as a secret.
 - Prefer a test key while wiring up a script; switch to live once it works.
 
 See [`SKILL.md`](../plugin/skills/markmesh/SKILL.md) and [`reference/tools.md`](reference/tools.md)

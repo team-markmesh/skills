@@ -1,8 +1,9 @@
 # Example: a watch bot in one file
 
 A monitoring bot in Python, standard library only. It polls the marks a
-workspace watches and reports what changed, with a link to each office's own
-record. Run it on a cron and it becomes a monitoring service.
+workspace watches and reports what changed, and the new marks its watched names
+found, with a link to each office's own record. Run it on a cron and it becomes
+a monitoring service.
 
 Save the code below as `watch_bot.py`. It reads the key from the environment
 variable `MARKMESH_API_KEY`, which the user sets themselves (an `mm_test_…` or
@@ -15,13 +16,15 @@ chat or commit one.
 """
 A MarkMesh watch bot in one file. Standard library only.
 
-Polls the marks you're watching and reports what actually changed, with a
-link to each office's own record. Run it on a cron and it becomes a
-monitoring service.
+Polls the marks you're watching and reports what actually changed, then the
+new marks somebody filed that are like a name you watch, each with a link to
+its office's own record. Run it on a cron and it becomes a monitoring service.
 
     export MARKMESH_API_KEY=mm_test_...
     python3 watch_bot.py --list                  # what am I watching?
     python3 watch_bot.py --watch <filing_id>     # start watching one
+    python3 watch_bot.py --watch-name KESTREL --classes 9,42 --offices EU,US
+                                                 # hear of new marks like it
     python3 watch_bot.py --unwatch <watch_id>    # stop watching one
     python3 watch_bot.py --usage                 # requests left this month
     python3 watch_bot.py                         # report what changed
@@ -121,6 +124,10 @@ def unwrap(result):
     return result
 
 
+def rows(result):
+    return result if isinstance(result, list) else result.get("results", result)
+
+
 def load_since():
     if STATE_FILE.exists():
         try:
@@ -155,21 +162,26 @@ def citation_line(provenance):
 
 def cmd_list(api_key):
     result = call_tool("list_watches", {}, api_key)
-    watches = result if isinstance(result, list) else result.get("results", result)
+    watches = rows(result)
 
     if not watches:
-        print("No watches. Start one with --watch <filing_id>.")
-        return
+        print("No watches on filings. Start one with --watch <filing_id>.")
 
-    print(f"{len(watches)} watch(es):\n")
+    print(f"{len(watches)} watch(es) on filings:\n")
     for watch in watches:
         filing = watch.get("filing") or {}
         provenance = filing.get("provenance") or {}
         print(f"  {filing.get('mark_text') or '(untitled)'}  [{provenance.get('office', '?')}]")
-        state = "" if watch.get("active", True) else "  (paused)"
-        print(f"    watch id: {watch.get('id')}  filing_id: {watch.get('filing_id')}{state}")
+        print(f"    watch id: {watch.get('id')}  filing_id: {watch.get('filing_id')}")
         print(citation_line(provenance))
         print()
+
+    for watch in rows(call_tool("list_name_watches", {}, api_key)):
+        print(f"  name: {watch.get('name')}  (watch id: {watch.get('id')})")
+        # Where a watch cannot see new marks yet, silence says nothing.
+        blind = [r["code"] for r in watch.get("registers") or [] if r.get("alerts") != "on"]
+        if blind:
+            print(f"    no alerts yet from: {', '.join(blind)}")
 
 
 def cmd_watch(filing_id, api_key):
@@ -181,10 +193,19 @@ def cmd_watch(filing_id, api_key):
     print(f"Watching {filing_id}. Run without arguments to poll for changes.")
 
 
+def cmd_watch_name(name, classes, offices, api_key):
+    wanted = {"name": name}
+    if classes:
+        wanted["nice_classes"] = [int(c) for c in classes.split(",")]
+    if offices:
+        wanted["offices"] = offices.split(",")
+    call_tool("create_name_watch", {"input": wanted}, api_key)
+    print(f"Watching the name {name}. Marks filed before today are not reported.")
+
+
 def cmd_unwatch(watch_id, api_key):
-    # `id` is flat, not inside `input`. This stops the watch for good; to
-    # pause it instead, call update_watch_recipient with
-    # {"id": ..., "input": {"active": False}}.
+    # `id` is flat, not inside `input`. This stops the watch for good: there
+    # is no pause. For a name, the tool is delete_name_watch.
     call_tool("delete_watch", {"id": watch_id}, api_key)
     print(f"Stopped watch {watch_id}.")
 
@@ -214,14 +235,12 @@ def cmd_poll(api_key):
     # flat returns "since: is required", which reads as though you omitted
     # it. See the argument-shape table in reference/tools.md.
     result = call_tool("watch_changes_since", {"input": {"since": since}}, api_key)
-    watches = result if isinstance(result, list) else result.get("results", result)
+    watches = rows(result)
 
     if not watches:
         # An empty result means nothing changed. It does not mean the watch
         # is broken, and the bot should not imply that it might be.
-        print("Nothing changed.")
-        save_since(next_since)
-        return
+        print("Nothing changed at the offices.\n")
 
     for watch in watches:
         filing = watch.get("filing") or {}
@@ -240,13 +259,32 @@ def cmd_poll(api_key):
             print(f"    (served_from: {served}, fetched {fetched[:10]})")
         print()
 
+    report_new_marks(since, api_key)
     save_since(next_since)
+
+
+def report_new_marks(since, api_key):
+    """New marks like a watched name. It reports them; it does not judge them."""
+    finds = rows(call_tool("name_matches_since", {"input": {"since": since}}, api_key))
+    if not finds:
+        print("No new marks like the names you watch.")
+        return
+
+    for find in finds:
+        why = "contains it" if find.get("contains_name") else (find.get("match") or "").replace("_", " ")
+        print(f"{find.get('mark_text')}  [{find.get('office')}]  like {find.get('watched_name')}: {why}")
+        print(f"    {find.get('application_number') or ''}  classes {find.get('nice_classes') or 'not known'}")
+        print(citation_line({"citation": find.get("citation")}))
+        print()
 
 
 def main():
     parser = argparse.ArgumentParser(description="MarkMesh watch bot")
     parser.add_argument("--list", action="store_true", help="list active watches")
     parser.add_argument("--watch", metavar="FILING_ID", help="start watching a filing")
+    parser.add_argument("--watch-name", metavar="NAME", help="hear of new marks like a name")
+    parser.add_argument("--classes", metavar="9,42", help="with --watch-name: Nice classes")
+    parser.add_argument("--offices", metavar="EU,US", help="with --watch-name: where to look")
     parser.add_argument("--unwatch", metavar="WATCH_ID", help="stop a watch")
     parser.add_argument("--usage", action="store_true", help="show this month's allowance")
     args = parser.parse_args()
@@ -260,6 +298,8 @@ def main():
             cmd_list(api_key)
         elif args.watch:
             cmd_watch(args.watch, api_key)
+        elif args.watch_name:
+            cmd_watch_name(args.watch_name, args.classes, args.offices, api_key)
         elif args.unwatch:
             cmd_unwatch(args.unwatch, api_key)
         elif args.usage:
