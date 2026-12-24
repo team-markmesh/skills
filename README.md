@@ -93,8 +93,8 @@ For a monitoring bot in one file (standard library only), see
 
 | Plan | Price | Requests | What's included |
 |---|---|---|---|
-| Free | $0, no card | 1,000 a month | Searches answered from the MarkMesh index |
-| Professional | $199 a month (excl. tax) | 100,000 a month | Adds live office lookups, the office's full record in a filing's history, watches on filings and names, webhooks and refreshing a filing from its office |
+| Free | $0, no card | 1,000 a month | Searches and conflict checks answered from the MarkMesh index, your portfolio, and imports of filings the index holds |
+| Professional | $199 a month (excl. tax) | 100,000 a month | Adds live office lookups, imports from the office, the office's full record in a filing's history, watches on filings and names, webhooks and refreshing a filing from its office |
 
 Only successful calls count. Connecting, listing tools, `get_usage` and
 delivered webhooks are free. Details: [pricing](https://markmesh.com/pricing).
@@ -132,6 +132,8 @@ docs/
 - [get-started.md](https://markmesh.com/get-started.md): a setup playbook to
   hand an agent
 - [API docs](https://markmesh.com/api/docs): the REST API and OpenAPI spec
+- [MarkMesh for n8n](https://github.com/team-markmesh/n8n-nodes-markmesh): the
+  same data in n8n workflows
 - [Coverage](https://markmesh.com/coverage): what MarkMesh holds, per register
 - [llms.txt](https://markmesh.com/llms.txt): a machine-readable summary of
   the whole surface
