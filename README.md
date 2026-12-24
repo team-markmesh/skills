@@ -48,9 +48,14 @@ The `markmesh` skill teaches an agent to use it well.
 - **Provenance on every record.** Which register it came from, when it was
   fetched, and a link to the office's own entry where the office publishes
   one. Your agent cites the register, not MarkMesh.
-- **Monitoring, not just search.** Register a watch and poll what changed.
-- **Predictable lookups.** Most registers are served from MarkMesh's own
-  store. Where an office is queried live, the response says so (see the
+- **Finds what sounds alike.** Every match says why it's there: the same name,
+  one that sounds like it, or a similar spelling.
+- **Monitoring, not just search.** Watch a filing and poll what changed, or
+  watch a name and hear when somebody files a mark like it.
+- **The history of a mark.** What its office has recorded since it was filed,
+  and until when it can be opposed, where the office says so.
+- **Predictable lookups.** Most registers are answered from MarkMesh's own
+  index. Where an office is queried live, the response says so (see the
   [coverage](https://markmesh.com/coverage)).
 - **No verdicts.** Conflict research returns candidates with their signals
   kept separate and no risk score. Whether a mark is available to use is a
@@ -58,7 +63,7 @@ The `markmesh` skill teaches an agent to use it well.
 
 | Skill | What it covers |
 |---|---|
-| [`markmesh`](plugin/skills/markmesh/SKILL.md) | Search trademark registers, run conflict research on a shortlist of names, read a portfolio (trademarks, filings in full, deadlines, clients), import or refresh filings from offices, create clients, and watch filings for changes. |
+| [`markmesh`](plugin/skills/markmesh/SKILL.md) | Search trademark registers, run conflict research on a shortlist of names, read a portfolio (trademarks, filings in full with their history, renewal dates, clients), import or refresh filings from offices, create clients, watch filings for changes and names for new marks like them. |
 
 ## Example
 
@@ -70,9 +75,13 @@ The `markmesh` skill teaches an agent to use it well.
 | "List my trademarks for client Acme." | `list_trademarks`, `list_clients` |
 | "What's expiring in the next 90 days?" | `list_filings` |
 | "What goods and services does that filing cover?" | `get_filing` |
+| "What happened to that mark since it was filed?" | `get_filing` |
+| "Which opposition periods end this month?" | `list_filings` |
 | "Import EU trademark 018xxxxxx for Acme." | `import_filing_from_office` |
 | "Tell me if that filing's status changes." | `create_watch` |
 | "What changed since Monday?" | `watch_changes_since` |
+| "Tell me when somebody files something like NORDLICHT in class 30." | `create_name_watch` |
+| "Anything new?" | `name_matches_since` |
 | "How many requests do we have left?" | `get_usage` |
 
 For a monitoring bot in one file (standard library only), see
@@ -84,8 +93,8 @@ For a monitoring bot in one file (standard library only), see
 
 | Plan | Price | Requests | What's included |
 |---|---|---|---|
-| Free | $0, no card | 1,000 a month | Searches answered from the MarkMesh index |
-| Professional | $199 a month (excl. tax) | 100,000 a month | Adds live office lookups, watches, webhooks and refreshing a filing from its office |
+| Free | $0, no card | 1,000 a month | Searches and conflict checks answered from the MarkMesh index, your portfolio, and imports of filings the index holds |
+| Professional | $199 a month (excl. tax) | 100,000 a month | Adds live office lookups, imports from the office, the office's full record in a filing's history, watches on filings and names, webhooks and refreshing a filing from its office |
 
 Only successful calls count. Connecting, listing tools, `get_usage` and
 delivered webhooks are free. Details: [pricing](https://markmesh.com/pricing).
@@ -123,6 +132,8 @@ docs/
 - [get-started.md](https://markmesh.com/get-started.md): a setup playbook to
   hand an agent
 - [API docs](https://markmesh.com/api/docs): the REST API and OpenAPI spec
+- [MarkMesh for n8n](https://github.com/team-markmesh/n8n-nodes-markmesh): the
+  same data in n8n workflows
 - [Coverage](https://markmesh.com/coverage): what MarkMesh holds, per register
 - [llms.txt](https://markmesh.com/llms.txt): a machine-readable summary of
   the whole surface

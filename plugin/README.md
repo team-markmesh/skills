@@ -7,9 +7,10 @@ The plugin brings two things:
 
 - the MarkMesh connector, the remote MCP server at markmesh.com, and
 - the `markmesh` skill, which teaches Claude how to use it well: searching the
-  MarkMesh index and national offices, checking a proposed name against
-  existing marks, reading filings with their goods and services, events and
-  deadlines, importing filings into a portfolio and watching them for changes.
+  MarkMesh index and national offices by name and by sound, checking a proposed
+  name against existing marks, reading filings with their goods and services,
+  history and renewal dates, importing filings into a portfolio, watching them
+  for changes and watching names for new marks like them.
 
 Every record carries its provenance: the source office, when it was fetched
 and a citable link to the office's own record. MarkMesh provides register
